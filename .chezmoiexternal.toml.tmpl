@@ -1,0 +1,8 @@
+{{ if and (eq .chezmoi.os "darwin") (ne (index . "profile" | default "workstation") "server") -}}
+# Monaco-derived faces with Nerd Font symbols, without programming ligatures.
+["Library/Fonts/MonacoNerdFontMono"]
+type = "archive"
+url = "https://github.com/thep0y/monaco-nerd-font/releases/download/v1.1.0/MonacoNerdFontMono.zip"
+checksum.sha256 = "d71fd284122f2626efb5367fb147c2c512bd97f01389aeb358a3bd097515d8de"
+include = ["*.ttf"]
+{{ end -}}

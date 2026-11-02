@@ -78,6 +78,7 @@ packages:
       - lspmux
     casks:
       - iterm2
+      - kitty
       - orbstack
       - vorssaint
       - font-symbols-only-nerd-font

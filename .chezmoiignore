@@ -23,6 +23,8 @@ scripts/teemz/teemz.sh
 .config/herdr/**
 .config/iterm2
 .config/iterm2/**
+.config/kitty
+.config/kitty/**
 scripts
 scripts/**
 {{ end }}

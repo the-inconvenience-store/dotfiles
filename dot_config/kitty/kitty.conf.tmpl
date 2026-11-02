@@ -1,0 +1,68 @@
+# iTerm2 behaviour with the shared Charizard palette.
+include themes/Charizard.conf
+
+# Monaco-derived Nerd Font with distinct bold/italic faces, no ligatures.
+{{ if eq .chezmoi.os "darwin" -}}
+font_family family="Monaco Nerd Font Mono" style=Regular
+{{ else -}}
+font_family monospace
+{{ end -}}
+font_size 12.0
+{{ if eq .chezmoi.os "darwin" -}}
+bold_font family="Monaco Nerd Font Mono" style=Bold
+italic_font family="Monaco Nerd Font Mono" style=Italic
+bold_italic_font family="Monaco Nerd Font Mono" style="Bold Italic"
+{{ else -}}
+bold_font auto
+italic_font auto
+bold_italic_font auto
+{{ end -}}
+symbol_map U+E000-U+F8FF,U+F0000-U+FFFFD Symbols Nerd Font
+
+# Ten percentage points more transparent than the original iTerm2 setting.
+background_opacity 0.810546875
+background_blur 14
+dynamic_background_opacity yes
+
+cursor_shape block
+cursor_blink_interval 0
+shell_integration enabled no-cursor
+scrollback_lines 1000
+initial_window_width 80c
+initial_window_height 25c
+
+# Keep normal app mouse reporting, including Ctrl-click for Herdr.
+# Do not globally make selections/status surfaces transparent.
+tab_bar_edge top
+active_tab_font_style bold
+inactive_tab_font_style normal
+
+{{ if eq .chezmoi.os "darwin" -}}
+macos_titlebar_color background
+# Keep natural character widths: narrowing cells makes Kitty shrink wide glyphs.
+modify_font cell_width 100%
+modify_font cell_height 100%
+# Increase light-on-dark stroke contrast towards iTerm2's heavier rendering.
+text_composition_strategy 1.7 70
+# Left Option sends Meta; Right Option keeps native character entry.
+macos_option_as_alt left
+
+# Cmd-click opens links even when a TUI has captured the mouse.
+mouse_map cmd+left press grabbed discard_event
+mouse_map cmd+left release grabbed,ungrabbed mouse_handle_click link
+
+# Familiar iTerm2 shell navigation and deletion.
+map cmd+left send_text all \x01
+map cmd+right send_text all \x05
+map cmd+backspace send_text all \x15
+map alt+left send_text all \x1bb
+map alt+right send_text all \x1bf
+map alt+shift+left send_text all \x1bb
+map alt+shift+right send_text all \x1bf
+map alt+backspace send_text all \x1b\x7f
+map alt+delete send_text all \x1bd
+map delete send_text all \x04
+map shift+enter send_text all \n
+map shift+f7 send_text all \x1b[18;2~
+map ctrl+shift+f7 send_text all \x1b[18;6~
+{{ end -}}
