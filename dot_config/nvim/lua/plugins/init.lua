@@ -435,6 +435,17 @@ return {
         server = {
           cmd = { "lspmux", "client", "--server-path", "rust-analyzer" },
           auto_attach = true,
+          handlers = {
+            ["window/showMessage"] = function(err, result, ctx, config)
+              -- Keep developer-only slow-loop diagnostics out of the UI.
+              if result and result.message
+                and result.message:match("^overly long loop turn took ")
+              then
+                return
+              end
+              return vim.lsp.handlers["window/showMessage"](err, result, ctx, config)
+            end,
+          },
           before_init = function(params)
             if params.workspaceFolders == nil or params.workspaceFolders == vim.NIL then
               params.workspaceFolders = {}
