@@ -354,6 +354,9 @@ return {
   {
     "nvim-tree/nvim-tree.lua",
     opts = {
+      git = {
+        timeout = 2000,
+      },
       view = {
         side = "right",
       },
