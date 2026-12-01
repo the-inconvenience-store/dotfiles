@@ -6,6 +6,8 @@ require("nvchad.configs.lspconfig").defaults()
 
 local nvlsp = require "nvchad.configs.lspconfig"
 
+require("configs.lsp_watchfiles").setup()
+
 local function mux_cmd(server, args)
   local cmd = { "lspmux", "client", "--server-path", server }
   if args and #args > 0 then
@@ -94,7 +96,11 @@ vim.lsp.config("gopls", {
   before_init = mux_before_init,
   on_attach = function(client, bufnr)
     nvlsp.on_attach(client, bufnr)
-    pcall(vim.lsp.codelens.refresh)
+    if vim.lsp.codelens.enable then
+      vim.lsp.codelens.enable(true, { bufnr = bufnr })
+    else
+      vim.lsp.codelens.refresh({ bufnr = bufnr })
+    end
 
     local map = function(mode, lhs, rhs, desc)
       vim.keymap.set(mode, lhs, rhs, { silent = true, desc = desc, buffer = bufnr, noremap = true })
