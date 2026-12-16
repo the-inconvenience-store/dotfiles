@@ -7,6 +7,14 @@
 [init]
   defaultBranch = main
 
+[core]
+  fsmonitor = true
+  untrackedCache = true
+  preloadIndex = true
+
+[feature]
+  manyFiles = true
+
 [alias]
   co = checkout
   br = branch
