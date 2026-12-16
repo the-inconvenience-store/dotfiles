@@ -1,188 +1,120 @@
-# If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
+typeset -U path fpath
+
+# Keep Homebrew ahead of system paths after /etc/zprofile (macOS path_helper).
+if [[ -n "${HOMEBREW_PREFIX:-}" && -d "$HOMEBREW_PREFIX/bin" ]]; then
+    path=("$HOMEBREW_PREFIX/bin" "$HOMEBREW_PREFIX/sbin" $path)
+fi
+
+# Populate fpath before Oh My Zsh runs compinit so completion init happens once.
+if [[ -n "${HOMEBREW_PREFIX:-}" && -d "$HOMEBREW_PREFIX/share/zsh/site-functions" ]]; then
+    fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
+fi
+
+# Added by OrbStack: command-line tools and integration
+# Sourced before compinit so OrbStack completions are picked up on the single pass.
+[[ -r ~/.orbstack/shell/init.zsh ]] && source ~/.orbstack/shell/init.zsh
+
+# Cached/autoloaded completions (0 ms startup; loaded lazily on first Tab).
+_zsh_cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+_zsh_comp_dir="$_zsh_cache_dir/completions"
+[[ -d "$_zsh_comp_dir" ]] || mkdir -p "$_zsh_comp_dir"
+fpath=("$_zsh_comp_dir" $fpath)
+
+if (( $+commands[kubectl] )); then
+    if [[ ! -s "$_zsh_comp_dir/_kubectl" || "${commands[kubectl]}" -nt "$_zsh_comp_dir/_kubectl" ]]; then
+        kubectl completion zsh >| "$_zsh_comp_dir/_kubectl" 2>/dev/null
+    fi
+fi
+
+if [[ -s "$HOME/.bun/_bun" ]]; then
+    [[ -L "$_zsh_comp_dir/_bun" ]] || ln -sf "$HOME/.bun/_bun" "$_zsh_comp_dir/_bun"
+fi
+
+if (( $+commands[kache] )) && [[ -r "$HOME/.local/share/kache/completions/kache.zsh" ]]; then
+    [[ -L "$_zsh_comp_dir/_kache" ]] || ln -sf "$HOME/.local/share/kache/completions/kache.zsh" "$_zsh_comp_dir/_kache"
+fi
 
 # Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
-# Set name of the theme to load --- if set to "random", it will
-# load a random theme each time Oh My Zsh is loaded, in which case,
-# to know which specific one was loaded, run: echo $RANDOM_THEME
-# See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
 ZSH_THEME="robbyrussell"
-
-# Set list of themes to pick from when loading at random
-# Setting this variable when ZSH_THEME=random will cause zsh to load
-# a theme from this variable instead of looking in $ZSH/themes/
-# If set to an empty array, this variable will have no effect.
-# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
-
-# Uncomment the following line to use case-sensitive completion.
-# CASE_SENSITIVE="true"
-
-# Uncomment the following line to use hyphen-insensitive completion.
-# Case-sensitive completion must be off. _ and - will be interchangeable.
-# HYPHEN_INSENSITIVE="true"
-
-# Uncomment one of the following lines to change the auto-update behavior
-# zstyle ':omz:update' mode disabled  # disable automatic updates
-# zstyle ':omz:update' mode auto      # update automatically without asking
-# zstyle ':omz:update' mode reminder  # just remind me to update when it's time
-
-# Uncomment the following line to change how often to auto-update (in days).
-# zstyle ':omz:update' frequency 13
-
-# Uncomment the following line if pasting URLs and other text is messed up.
-# DISABLE_MAGIC_FUNCTIONS="true"
-
-# Uncomment the following line to disable colors in ls.
-# DISABLE_LS_COLORS="true"
-
-# Uncomment the following line to disable auto-setting terminal title.
-# DISABLE_AUTO_TITLE="true"
-
-# Uncomment the following line to enable command auto-correction.
-# ENABLE_CORRECTION="true"
-
-# Uncomment the following line to display red dots whilst waiting for completion.
-# You can also set it to another string to have that shown instead of the default red dots.
-# e.g. COMPLETION_WAITING_DOTS="%F{yellow}waiting...%f"
-# Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
-# COMPLETION_WAITING_DOTS="true"
-
-# Uncomment the following line if you want to disable marking untracked files
-# under VCS as dirty. This makes repository status check for large repositories
-# much, much faster.
-# DISABLE_UNTRACKED_FILES_DIRTY="true"
-
-# Uncomment the following line if you want to change the command execution time
-# stamp shown in the history command output.
-# You can set one of the optional three formats:
-# "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
-# or set a custom format using the strftime function format specifications,
-# see 'man strftime' for details.
-# HIST_STAMPS="mm/dd/yyyy"
-
-# Would you like to use another custom folder than $ZSH/custom?
-# ZSH_CUSTOM=/path/to/new-custom-folder
-
-# Which plugins would you like to load?
-# Standard plugins can be found in $ZSH/plugins/
-# Custom plugins may be added to $ZSH_CUSTOM/plugins/
-# Example format: plugins=(rails git textmate ruby lighthouse)
-# Add wisely, as too many plugins slow down shell startup.
-autoload -U compinit; compinit
 plugins=(git zsh-autosuggestions direnv)
 
-source $ZSH/oh-my-zsh.sh
+source "$ZSH/oh-my-zsh.sh"
 
 # User configuration
-
-# export MANPATH="/usr/local/man:$MANPATH"
-
-# You may need to manually set your language environment
-# export LANG=en_US.UTF-8
-
-# Preferred editor for local and remote sessions
 export EDITOR="nvim"
 export VISUAL="$EDITOR"
-
-# Compilation flags
-# export ARCHFLAGS="-arch $(uname -m)"
-
-# Set personal aliases, overriding those provided by Oh My Zsh libs,
-# plugins, and themes. Aliases can be placed here, though Oh My Zsh
-# users are encouraged to define aliases within a top-level file in
-# the $ZSH_CUSTOM folder, with .zsh extension. Examples:
-# - $ZSH_CUSTOM/aliases.zsh
-# - $ZSH_CUSTOM/macos.zsh
-# For a full list of active aliases, run `alias`.
-#
-# Example aliases
-# alias zshconfig="mate ~/.zshrc"
-# alias ohmyzsh="mate ~/.oh-my-zsh"
 export DO_NOT_TRACK="1"
+export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
 
-export BIN_PATH="$HOME/.local/bin:$PATH"
-# pnpm
-if [[ "$OSTYPE" == darwin* ]]; then
-  export PNPM_HOME="${PNPM_HOME:-$HOME/Library/pnpm}"
-else
-  export PNPM_HOME="${PNPM_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/pnpm}"
-fi
-if [[ -d "$PNPM_HOME" ]]; then
-  case ":$PATH:" in
-    *":$PNPM_HOME:"*) ;;
-    *) export PATH="$PNPM_HOME:$PATH:$BIN_PATH" ;;
-  esac
-fi
-# pnpm end
-if (( $+commands[brew] )); then
-    brew_prefix="$(brew --prefix)"
-    export PKG_CONFIG_PATH="$brew_prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-    export SDL2_INCLUDE_PATH="$brew_prefix/include"
-    export SDL2_LIB_PATH="$brew_prefix/lib"
-    eval "$(brew shellenv)"
-fi
-
+# zoxide (cached init script; regenerated when zoxide binary updates)
 if (( $+commands[zoxide] )); then
-    eval "$(zoxide init zsh)"
-fi
-if [[ -d "$HOME/.dotnet/tools" ]]; then
-    export PATH="$PATH:$HOME/.dotnet/tools"
-fi
-
-if type brew &>/dev/null; then
-    FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
-    autoload -Uz compinit
-    compinit
+    if [[ ! -s "$_zsh_cache_dir/zoxide.zsh" || "${commands[zoxide]}" -nt "$_zsh_cache_dir/zoxide.zsh" ]]; then
+        zoxide init zsh >| "$_zsh_cache_dir/zoxide.zsh" 2>/dev/null
+    fi
+    [[ -r "$_zsh_cache_dir/zoxide.zsh" ]] && source "$_zsh_cache_dir/zoxide.zsh"
 fi
 
-# Added by OrbStack: command-line tools and integration
-# This won't be added again if you remove it.
-[[ -r ~/.orbstack/shell/init.zsh ]] && source ~/.orbstack/shell/init.zsh
-
-# Added by `rbenv init` on Wed 16 Jul 2025 14:11:56 AEST
+# rbenv (static equivalent of `rbenv init - --no-rehash zsh` without subshell cost)
 if (( $+commands[rbenv] )); then
-    eval "$(rbenv init - --no-rehash zsh)"
+    path=("${RBENV_ROOT:-$HOME/.rbenv}/shims" $path)
+    export RBENV_SHELL=zsh
+    rbenv() {
+        local command
+        command="${1:-}"
+        if [ "$#" -gt 0 ]; then
+            shift
+        fi
+
+        case "$command" in
+        rehash|shell)
+            eval "$(rbenv "sh-$command" "$@")";;
+        *)
+            command rbenv "$command" "$@";;
+        esac
+    }
 fi
 
-if (( $+commands[kubectl] )); then
-    source <(kubectl completion zsh)
-fi
-
-
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-if [ -x "$HOME/miniconda3/bin/conda" ]; then
-    __conda_setup="$("$HOME/miniconda3/bin/conda" 'shell.zsh' 'hook' 2> /dev/null)"
-    if [ $? -eq 0 ]; then
-        eval "$__conda_setup"
-    else
-        if [ -f "$HOME/miniconda3/etc/profile.d/conda.sh" ]; then
+# Conda (lazy-loaded on first `conda` invocation)
+if [[ -x "$HOME/miniconda3/bin/conda" ]]; then
+    conda() {
+        unfunction conda
+        local __conda_setup
+        __conda_setup="$("$HOME/miniconda3/bin/conda" 'shell.zsh' 'hook' 2> /dev/null)"
+        if (( $? == 0 )); then
+            eval "$__conda_setup"
+        elif [[ -f "$HOME/miniconda3/etc/profile.d/conda.sh" ]]; then
             . "$HOME/miniconda3/etc/profile.d/conda.sh"
         else
             export PATH="$HOME/miniconda3/bin:$PATH"
         fi
-    fi
-    unset __conda_setup
-fi
-# <<< conda initialize <<<
-export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
-if (( $+commands[go] )); then
-    export PATH="$PATH:$(go env GOPATH)/bin"
-fi
-if [[ -d "$HOME/.cargo/bin" ]]; then
-    export PATH="$PATH:$HOME/.cargo/bin"
+        conda "$@"
+    }
 fi
 
-# bun completions
-[[ -s "$HOME/.bun/_bun" ]] && source "$HOME/.bun/_bun"
+if (( $+commands[go] )); then
+    path+=("${GOPATH:-$HOME/go}/bin")
+fi
+
+[[ -d "$HOME/.cargo/bin" ]] && path+=("$HOME/.cargo/bin")
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
-if [[ -d "$BUN_INSTALL/bin" ]]; then
-    export PATH="$BUN_INSTALL/bin:$PATH"
-fi
+[[ -d "$BUN_INSTALL/bin" ]] && path=("$BUN_INSTALL/bin" $path)
 
 [[ -r ~/.oh-my-zsh/custom/plugins/zsh-hist/zsh-hist.plugin.zsh ]] && \
     source ~/.oh-my-zsh/custom/plugins/zsh-hist/zsh-hist.plugin.zsh
+
+# Kache is optional; keep compiler shims ahead of other tools when installed.
+if (( $+commands[kache] )); then
+    if [[ -d "$HOME/.local/lib/kache/shims" ]]; then
+        path=("$HOME/.local/lib/kache/shims" $path)
+    fi
+    if [[ "$OSTYPE" == darwin* && "${CPUTYPE:-$(uname -m)}" == arm64 ]]; then
+        export CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER="${CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER:-kache test-runner}"
+    fi
+fi
+
+unset _zsh_cache_dir _zsh_comp_dir
+export PATH
