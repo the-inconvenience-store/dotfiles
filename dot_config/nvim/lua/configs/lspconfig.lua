@@ -74,10 +74,26 @@ local function tailwind_root_dir(bufnr, on_dir)
   end
 end
 
--- Servers with server-to-client protocol requirements stay direct.
--- csharp_ls also stays direct: it emits window/logMessage before the initialize
--- response (breaking lspmux 0.3 handshake) and sends client/registerCapability.
-local servers = { "html", "cssls", "golangci_lint_ls", "tailwindcss", "tsc", "csharp_ls" }
+-- Servers with server-to-client protocol requirements or broken lspmux reuse stay direct.
+-- csharp_ls: emits window/logMessage before initialize response + client/registerCapability.
+-- ty, taplo: silent empty responses under lspmux 0.3; bashls: drops hover on second mux client.
+-- postgres_lsp: uses its own native lsp-proxy daemon.
+local servers = {
+  "html",
+  "cssls",
+  "golangci_lint_ls",
+  "tailwindcss",
+  "tsc",
+  "csharp_ls",
+  "ty",
+  "ruff",
+  "yamlls",
+  "jsonls",
+  "bashls",
+  "postgres_lsp",
+  "terraformls",
+  "taplo",
+}
 local server_configs = {
   html = { cmd = direct_cmd("vscode-html-language-server", { "--stdio" }) },
   cssls = { cmd = direct_cmd("vscode-css-language-server", { "--stdio" }) },
@@ -85,6 +101,14 @@ local server_configs = {
   tailwindcss = {
     cmd = direct_cmd("tailwindcss-language-server", { "--stdio" }),
     root_dir = tailwind_root_dir,
+  },
+  ruff = mux_config("ruff", { "server" }),
+  yamlls = mux_config("yaml-language-server", { "--stdio" }),
+  jsonls = mux_config("vscode-json-language-server", { "--stdio" }),
+  terraformls = mux_config("terraform-ls", { "serve" }),
+  postgres_lsp = {
+    root_markers = { "postgres-language-server.jsonc", ".git" },
+    workspace_required = false,
   },
 }
 for name, config in pairs(server_configs) do
