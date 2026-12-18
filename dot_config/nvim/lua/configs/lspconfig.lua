@@ -75,7 +75,9 @@ local function tailwind_root_dir(bufnr, on_dir)
 end
 
 -- Servers with server-to-client protocol requirements stay direct.
-local servers = { "html", "cssls", "golangci_lint_ls", "tailwindcss" }
+-- csharp_ls also stays direct: it emits window/logMessage before the initialize
+-- response (breaking lspmux 0.3 handshake) and sends client/registerCapability.
+local servers = { "html", "cssls", "golangci_lint_ls", "tailwindcss", "tsc", "csharp_ls" }
 local server_configs = {
   html = { cmd = direct_cmd("vscode-html-language-server", { "--stdio" }) },
   cssls = { cmd = direct_cmd("vscode-css-language-server", { "--stdio" }) },
@@ -90,10 +92,9 @@ for name, config in pairs(server_configs) do
 end
 vim.lsp.enable(servers)
 
--- gopls with custom settings and Go keymaps
+-- gopls with custom settings and Go keymaps (native -remote=auto daemon: shares cache across nvim instances without lspmux workspace/configuration hang)
 vim.lsp.config("gopls", {
-  cmd = mux_cmd("gopls"),
-  before_init = mux_before_init,
+  cmd = direct_cmd("gopls", { "-remote=auto" }),
   on_attach = function(client, bufnr)
     nvlsp.on_attach(client, bufnr)
     if vim.lsp.codelens.enable then
